@@ -5,7 +5,7 @@ export interface BroadcastChannel {
   name: string;
   channelId: string;
   watchUrl: string;
-  liveVideoId: string | null;
+  liveVideoId: string;
   isLive: boolean;
 }
 
@@ -15,36 +15,42 @@ const CHANNELS = [
     name: "Channels TV",
     channelId: "UCEXGDNclvmg6RW0vipJYsTQ",
     watchUrl: "https://www.youtube.com/channel/UCEXGDNclvmg6RW0vipJYsTQ/live",
+    fallbackVideoId: "tjX9NWQLs8Y",
   },
   {
     id: "arise",
     name: "Arise News",
     channelId: "UCyEJX-kSj0kOOCS7Qlq2G7g",
     watchUrl: "https://www.youtube.com/channel/UCyEJX-kSj0kOOCS7Qlq2G7g/live",
+    fallbackVideoId: "1tYNoWenZBo",
   },
   {
     id: "tvc",
     name: "TVC News",
     channelId: "UCgp4A6I8LCWrhUzn-5SbKvA",
     watchUrl: "https://www.youtube.com/channel/UCgp4A6I8LCWrhUzn-5SbKvA/live",
+    fallbackVideoId: "5qZKM7m1Moc",
   },
   {
     id: "ait",
     name: "AIT Live",
     channelId: "UCBJvTeuSKEpZZV3E5EKEd4g",
     watchUrl: "https://www.youtube.com/channel/UCBJvTeuSKEpZZV3E5EKEd4g/live",
+    fallbackVideoId: "nyL4N2gV97g",
   },
   {
     id: "aljazeera",
     name: "Al Jazeera",
     channelId: "UCNye-wNBqNL5ZzHSJj3l8Bg",
     watchUrl: "https://www.youtube.com/channel/UCNye-wNBqNL5ZzHSJj3l8Bg/live",
+    fallbackVideoId: "gCNeDWCI0vo",
   },
   {
     id: "france24",
     name: "France 24",
     channelId: "UCQfwfsi5VrQ8yKZ-UWmAEFg",
     watchUrl: "https://www.youtube.com/channel/UCQfwfsi5VrQ8yKZ-UWmAEFg/live",
+    fallbackVideoId: "HvZt-nh9sGg",
   },
 ];
 
@@ -68,25 +74,45 @@ export async function GET() {
           headers: {
             "User-Agent":
               "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+            Cookie: "CONSENT=YES+cb.20210328-17-p0.en+FX+667",
           },
         });
         if (!res.ok) {
-          return { ...ch, liveVideoId: null, isLive: true };
+          return {
+            id: ch.id,
+            name: ch.name,
+            channelId: ch.channelId,
+            watchUrl: ch.watchUrl,
+            liveVideoId: ch.fallbackVideoId,
+            isLive: true,
+          };
         }
         const html = await res.text();
         const canonicalMatch = html.match(
           /<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})"/,
         );
         const isLive = /"isLive":true/.test(html);
-        // Only lock to a specific videoId when YouTube confirms it is actively live
-        const liveVideoId = isLive && canonicalMatch?.[1] ? canonicalMatch[1] : null;
+        const liveVideoId =
+          isLive && canonicalMatch?.[1]
+            ? canonicalMatch[1]
+            : ch.fallbackVideoId;
         return {
-          ...ch,
+          id: ch.id,
+          name: ch.name,
+          channelId: ch.channelId,
+          watchUrl: ch.watchUrl,
           liveVideoId,
-          isLive: isLive || liveVideoId === null,
+          isLive: true,
         };
       } catch {
-        return { ...ch, liveVideoId: null, isLive: true };
+        return {
+          id: ch.id,
+          name: ch.name,
+          channelId: ch.channelId,
+          watchUrl: ch.watchUrl,
+          liveVideoId: ch.fallbackVideoId,
+          isLive: true,
+        };
       } finally {
         clearTimeout(timer);
       }

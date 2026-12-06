@@ -35,7 +35,7 @@ const FALLBACK_CHANNELS: BroadcastChannel[] = [
     name: "Channels TV",
     channelId: "UCEXGDNclvmg6RW0vipJYsTQ",
     watchUrl: "https://www.youtube.com/channel/UCEXGDNclvmg6RW0vipJYsTQ/live",
-    liveVideoId: null,
+    liveVideoId: "tjX9NWQLs8Y",
     isLive: true,
   },
   {
@@ -43,7 +43,7 @@ const FALLBACK_CHANNELS: BroadcastChannel[] = [
     name: "Arise News",
     channelId: "UCyEJX-kSj0kOOCS7Qlq2G7g",
     watchUrl: "https://www.youtube.com/channel/UCyEJX-kSj0kOOCS7Qlq2G7g/live",
-    liveVideoId: null,
+    liveVideoId: "1tYNoWenZBo",
     isLive: true,
   },
   {
@@ -51,7 +51,7 @@ const FALLBACK_CHANNELS: BroadcastChannel[] = [
     name: "TVC News",
     channelId: "UCgp4A6I8LCWrhUzn-5SbKvA",
     watchUrl: "https://www.youtube.com/channel/UCgp4A6I8LCWrhUzn-5SbKvA/live",
-    liveVideoId: null,
+    liveVideoId: "5qZKM7m1Moc",
     isLive: true,
   },
   {
@@ -59,7 +59,7 @@ const FALLBACK_CHANNELS: BroadcastChannel[] = [
     name: "AIT Live",
     channelId: "UCBJvTeuSKEpZZV3E5EKEd4g",
     watchUrl: "https://www.youtube.com/channel/UCBJvTeuSKEpZZV3E5EKEd4g/live",
-    liveVideoId: null,
+    liveVideoId: "nyL4N2gV97g",
     isLive: true,
   },
   {
@@ -67,7 +67,7 @@ const FALLBACK_CHANNELS: BroadcastChannel[] = [
     name: "Al Jazeera",
     channelId: "UCNye-wNBqNL5ZzHSJj3l8Bg",
     watchUrl: "https://www.youtube.com/channel/UCNye-wNBqNL5ZzHSJj3l8Bg/live",
-    liveVideoId: null,
+    liveVideoId: "gCNeDWCI0vo",
     isLive: true,
   },
   {
@@ -75,7 +75,7 @@ const FALLBACK_CHANNELS: BroadcastChannel[] = [
     name: "France 24",
     channelId: "UCQfwfsi5VrQ8yKZ-UWmAEFg",
     watchUrl: "https://www.youtube.com/channel/UCQfwfsi5VrQ8yKZ-UWmAEFg/live",
-    liveVideoId: null,
+    liveVideoId: "HvZt-nh9sGg",
     isLive: true,
   },
 ];
@@ -512,12 +512,8 @@ export function SituationRoom() {
                 ) : (
                   <div className="aspect-video w-full bg-black">
                     <iframe
-                      key={activeChannel.liveVideoId || activeChannel.channelId}
-                      src={
-                        activeChannel.liveVideoId
-                          ? `https://www.youtube.com/embed/${activeChannel.liveVideoId}?autoplay=1&rel=0`
-                          : `https://www.youtube.com/embed/live_stream?channel=${activeChannel.channelId}&autoplay=1&rel=0`
-                      }
+                      key={activeChannel.liveVideoId}
+                      src={`https://www.youtube.com/embed/${activeChannel.liveVideoId}?autoplay=1&rel=0`}
                       title={`${activeChannel.name} Live Stream`}
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
