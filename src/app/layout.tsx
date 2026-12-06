@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AppShell } from "@/components/AppShell";
+import { CivicProvider } from "@/context/CivicContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,7 +29,9 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-[#f4f3ee] font-sans text-[#0d1b14] antialiased selection:bg-[#006b3f] selection:text-white">
-        {children}
+        <CivicProvider>
+          <AppShell>{children}</AppShell>
+        </CivicProvider>
       </body>
     </html>
   );

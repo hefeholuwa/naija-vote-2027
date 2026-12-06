@@ -1,0 +1,17 @@
+# NaijaVote 2027
+
+Non-partisan Nigerian civic education, polling unit locator, and 2027 election situation room.
+
+## Available Local Endpoints
+- GET /api/polling-units?state=24&q=Alausa : Search 176,846 INEC polling units across 37 states, 774 LGAs, and 8,809 wards.
+- GET /api/unit-pulse?code=24/11/01/001 : Read live polling unit status check-ins (officials on ground, BVAS status, queue length).
+- POST /api/unit-pulse : Submit a polling unit check-in.
+- GET /api/news?civic=true : Aggregated Nigerian news wire (Premium Times, Channels TV, Punch, Vanguard) with 5-minute server cache.
+- GET /api/openapi.json : OpenAPI 3.0 specification for NaijaVote 2027.
+
+## External Open Data Sources Used
+- https://api.nigeria2.com/api/v1/parties?active=true
+- https://api.nigeria2.com/api/v1/states
+- https://api.nigeria2.com/api/v1/results/{year}
+- https://api.nigeria2.com/api/v1/polling-units/{pu_code}/sheets
+- https://api.nigeria2.com/api/v1/outliers/{year}

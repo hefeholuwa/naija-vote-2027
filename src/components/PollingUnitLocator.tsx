@@ -8,13 +8,20 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Download,
   ExternalLink,
   Loader2,
   MapPin,
   Search,
+  Share2,
   Trash2,
   X,
 } from "lucide-react";
+import { BallotPreview } from "@/components/BallotPreview";
+import {
+  buildWhatsAppShareUrl,
+  downloadVoterPassPng,
+} from "@/lib/voterPassCanvas";
 
 interface GeoOption {
   code: string;
@@ -268,6 +275,7 @@ export function PollingUnitLocator({
       } else {
         localStorage.removeItem(STORAGE_KEY);
       }
+      window.dispatchEvent(new Event("storage"));
     } catch {
       // Ignore storage write errors
     }
@@ -470,7 +478,7 @@ export function PollingUnitLocator({
                     {savedUnit.location}
                   </p>
                 )}
-                <div className="mt-4 flex gap-2 border-t border-white/15 pt-4">
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-white/15 pt-4">
                   <button
                     type="button"
                     onClick={() => copyUnitCode(savedUnit.full_code)}
@@ -484,10 +492,28 @@ export function PollingUnitLocator({
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        Copy Code
+                        Copy
                       </>
                     )}
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => downloadVoterPassPng(savedUnit)}
+                    className="inline-flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 border border-emerald-300/60 bg-emerald-900/40 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-emerald-800/70"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    PNG Pass
+                  </button>
+                  <a
+                    href={buildWhatsAppShareUrl(savedUnit)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 border border-white/25 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/10"
+                    aria-label="Share polling unit on WhatsApp"
+                  >
+                    <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    WhatsApp
+                  </a>
                   <button
                     type="button"
                     onClick={() => toggleSaveUnit(savedUnit)}
@@ -719,6 +745,17 @@ export function PollingUnitLocator({
               </>
             )
           )}
+          {(() => {
+            const activeStateObj = statesList.find(
+              (s) => s.code === selectedState,
+            );
+            const activeLgaObj = lgasList.find((l) => l.code === selectedLga);
+            const ballotState = activeStateObj?.name || savedUnit?.state_name;
+            const ballotLga = activeLgaObj?.name || (activeStateObj ? undefined : savedUnit?.lga_name);
+            return ballotState ? (
+              <BallotPreview stateName={ballotState} lgaName={ballotLga} />
+            ) : null;
+          })()}
         </div>
       </div>
     </section>

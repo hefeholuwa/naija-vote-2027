@@ -1,155 +1,108 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  ArrowUpRight,
-  Globe,
+  Activity,
+  ArrowRight,
+  BookOpen,
+  BookmarkCheck,
+  ClipboardCheck,
+  Flag,
+  MapPin,
+  Radio,
   Search,
   ShieldCheck,
-  Vote,
 } from "lucide-react";
 import { CountdownBanner } from "@/components/CountdownBanner";
-import { PollingUnitLocator } from "@/components/PollingUnitLocator";
-import { VoterGuide } from "@/components/VoterGuide";
-import { VoterReadinessQuiz } from "@/components/VoterReadinessQuiz";
-import { LANGUAGES, LanguageCode, VOTER_CONTENT } from "@/data/voterEducation";
+import type { InecPollingUnit } from "@/components/PollingUnitLocator";
+import { useCivic } from "@/context/CivicContext";
 
-const CIVIC_LINKS = [
+const STORAGE_KEY = "naijavote_saved_pu_v2";
+
+const WORKSPACE_MODULES = [
   {
-    name: "INEC Official Website",
-    tag: "OFFICIAL",
-    url: "https://www.inecnigeria.org/",
-    description: "Official timetable, guidelines, and press releases.",
+    index: "01",
+    href: "/locator",
+    title: "Polling Unit Locator & Ballot Preview",
+    description:
+      "Search 176,846 INEC polling units across 37 states, save your Digital Voter Pass, and preview your Jan 16 and Feb 6 ballots.",
+    icon: MapPin,
+    cta: "Open Locator",
   },
   {
-    name: "INEC Result Viewing (IReV)",
-    tag: "RESULTS",
-    url: "https://www.inecelectionresults.ng/",
-    description: "Official portal for polling unit Form EC8A uploads.",
+    index: "02",
+    href: "/guide",
+    title: "Election Day Playbook & Rights",
+    description:
+      "Step-by-step BVAS accreditation guide, PVC essentials, and your legal rights at the polling unit in 5 Nigerian languages.",
+    icon: BookOpen,
+    cta: "Read Playbook",
   },
   {
-    name: "Yiaga Africa",
-    tag: "OBSERVATION",
-    url: "https://www.yiaga.org/",
-    description: "Independent citizen election observation and PRVT data.",
+    index: "03",
+    href: "/readiness",
+    title: "2027 Voter Readiness Audit",
+    description:
+      "Complete a 5-point self-check on your PVC status, BVAS rules, and polling hours with a live readiness scorecard.",
+    icon: ClipboardCheck,
+    cta: "Start Audit",
   },
   {
-    name: "BudgIT Nigeria",
-    tag: "TRANSPARENCY",
-    url: "https://budgit.org/",
-    description: "Public accountability and civic data transparency.",
+    index: "04",
+    href: "/results",
+    title: "IReV Results & Unit Pulse",
+    description:
+      "Verify polling unit uploads on 2027 IReV, audit Form EC8A tallies for over-voting, and post live polling unit check-ins.",
+    icon: Activity,
+    cta: "Check Results",
+  },
+  {
+    index: "05",
+    href: "/situation-room",
+    title: "2027 Election Situation Room",
+    description:
+      "Watch live Channels TV and Arise News streams, track the Nigeria news wire, and inspect the 37-state anomaly radar.",
+    icon: Radio,
+    cta: "Open Situation Room",
+  },
+  {
+    index: "06",
+    href: "/parties",
+    title: "Registered Political Parties",
+    description:
+      "Browse registered Nigerian political parties, acronyms, national leadership, and 2027 candidate positions.",
+    icon: Flag,
+    cta: "View Parties",
   },
 ];
 
 export default function HomePage() {
-  const [lang, setLang] = useState<LanguageCode>("en");
+  const router = useRouter();
+  const { content } = useCivic();
   const [heroSearch, setHeroSearch] = useState<string>("");
-  const [externalQuery, setExternalQuery] = useState<string>("");
-  const content = VOTER_CONTENT[lang];
+  const [savedUnit, setSavedUnit] = useState<InecPollingUnit | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        setSavedUnit(JSON.parse(raw) as InecPollingUnit);
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }, []);
 
   const handleHeroSearch = (e: FormEvent) => {
     e.preventDefault();
-    if (heroSearch.trim()) {
-      setExternalQuery(heroSearch.trim());
-    }
-    const locatorEl = document.getElementById("locator");
-    if (locatorEl) {
-      locatorEl.scrollIntoView({ behavior: "smooth" });
-    }
+    const q = heroSearch.trim();
+    router.push(q ? `/locator?q=${encodeURIComponent(q)}` : "/locator");
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[#006b3f] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
-      >
-        Skip to main content
-      </a>
-
-      <CountdownBanner
-        title={content.countdownTitle}
-        presidentialLabel={content.presidentialLabel}
-        governorshipLabel={content.governorshipLabel}
-        variant="ticker"
-      />
-
-      <header className="sticky top-0 z-30 border-b border-[#0d1b14]/15 bg-[#f4f3ee]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-8">
-            <a
-              href="#"
-              className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006b3f] focus-visible:ring-offset-2"
-            >
-              <div className="flex h-10 w-10 items-center justify-center bg-[#006b3f] text-white">
-                <Vote className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div>
-                <span className="font-display block text-lg font-extrabold tracking-tight text-[#0d1b14]">
-                  NAIJAVOTE 2027
-                </span>
-                <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#006b3f]">
-                  Non-Partisan Civic Desk
-                </span>
-              </div>
-            </a>
-
-            <nav
-              aria-label="Primary sections"
-              className="hidden lg:flex items-center gap-1"
-            >
-              <a
-                href="#locator"
-                className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-700 transition-colors hover:bg-[#eae8e0] hover:text-[#0d1b14]"
-              >
-                01. Locator
-              </a>
-              <a
-                href="#voting-guide"
-                className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-700 transition-colors hover:bg-[#eae8e0] hover:text-[#0d1b14]"
-              >
-                02. Playbook
-              </a>
-              <a
-                href="#readiness-check"
-                className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-700 transition-colors hover:bg-[#eae8e0] hover:text-[#0d1b14]"
-              >
-                03. Readiness Audit
-              </a>
-            </nav>
-          </div>
-
-          <div
-            className="flex flex-wrap items-center gap-1"
-            role="group"
-            aria-label="Language selector"
-          >
-            <Globe
-              className="mr-1.5 hidden h-4 w-4 text-slate-500 sm:block"
-              aria-hidden="true"
-            />
-            {LANGUAGES.map((item) => {
-              const active = lang === item.code;
-              return (
-                <button
-                  key={item.code}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setLang(item.code)}
-                  className={`min-h-[34px] cursor-pointer border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006b3f] ${
-                    active
-                      ? "border-[#0d1b14] bg-[#0d1b14] text-white"
-                      : "border-[#0d1b14]/20 bg-white text-slate-800 hover:border-[#0d1b14] hover:bg-[#eae8e0]"
-                  }`}
-                >
-                  {item.nativeLabel}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </header>
-
+    <div>
       <section className="architectural-grid border-b border-[#0d1b14]/15 bg-[#eae8e0]/60">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-14">
           <div className="lg:col-span-7">
@@ -179,7 +132,7 @@ export default function HomePage() {
                   type="text"
                   value={heroSearch}
                   onChange={(e) => setHeroSearch(e.target.value)}
-                  placeholder="Jump straight to a polling unit (e.g. Alausa, Wuse, 24/11/01/001)"
+                  placeholder="Search a polling unit (e.g. Alausa, Wuse, 24/11/01/001)"
                   aria-label="Quick polling unit search"
                   className="min-h-[48px] w-full border border-[#0d1b14] bg-white pl-10 pr-4 text-sm font-medium text-[#0d1b14] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#006b3f]"
                 />
@@ -193,19 +146,19 @@ export default function HomePage() {
             </form>
 
             <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-700">
-              <a
-                href="#voting-guide"
+              <Link
+                href="/guide"
                 className="underline decoration-[#006b3f]/50 underline-offset-4 hover:text-[#006b3f]"
               >
                 {content.guideTitle}
-              </a>
+              </Link>
               <span className="text-slate-400">/</span>
-              <a
-                href="#readiness-check"
+              <Link
+                href="/readiness"
                 className="underline decoration-[#006b3f]/50 underline-offset-4 hover:text-[#006b3f]"
               >
                 2027 Voter Readiness Audit
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -220,77 +173,93 @@ export default function HomePage() {
         </div>
       </section>
 
-      <main
-        id="main-content"
-        className="mx-auto w-full max-w-7xl flex-1 space-y-14 px-4 py-10 sm:px-6 lg:py-12"
-      >
-        <PollingUnitLocator
-          title={content.locatorTitle}
-          subtitle={content.locatorSubtitle}
-          externalQuery={externalQuery}
-        />
-
-        <VoterGuide content={content} />
-
-        <VoterReadinessQuiz />
-      </main>
-
-      <footer className="border-t-2 border-[#0d1b14] bg-[#0d1b14] text-white">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-          <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+      <main className="mx-auto w-full max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:py-12">
+        {savedUnit && (
+          <section className="flex flex-col gap-4 border-2 border-[#006b3f] bg-[#033d27] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-400">
-                Primary Sources
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-300">
+                  <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
+                  Your Saved Polling Unit
+                </span>
+                <span className="font-mono text-xs font-bold text-white">
+                  {savedUnit.full_code}
+                </span>
+              </div>
+              <p className="font-display mt-1 text-xl font-extrabold">
+                {savedUnit.name}
               </p>
-              <h2 className="font-display mt-1 text-2xl font-extrabold tracking-tight text-white">
-                Verified Civic & Official Resources
-              </h2>
+              <p className="text-xs text-emerald-100/85">
+                Ward: {savedUnit.ward_name} · {savedUnit.lga_name}, {savedUnit.state_name}
+              </p>
             </div>
-            <p className="text-xs text-slate-400">
-              Always cross-check official election updates on inecnigeria.org.
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Link
+                href="/locator"
+                className="inline-flex min-h-[40px] items-center justify-center bg-white px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-[#033d27] hover:bg-emerald-50"
+              >
+                View Pass & Ballot
+              </Link>
+              <Link
+                href="/results"
+                className="inline-flex min-h-[40px] items-center justify-center border border-white/30 px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
+              >
+                2027 IReV & Audit
+              </Link>
+            </div>
+          </section>
+        )}
+
+        <section>
+          <div className="mb-6 border-b-2 border-[#0d1b14] pb-4">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#006b3f]">
+              Civic Tools Directory
             </p>
+            <h2 className="font-display mt-1 text-3xl font-extrabold tracking-tight text-[#0d1b14]">
+              Choose a Workspace
+            </h2>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {CIVIC_LINKS.map((link) => (
-              <a
-                key={link.name}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col justify-between border border-white/15 bg-white/5 p-4 transition-colors hover:border-emerald-400 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-bold tracking-widest text-emerald-300">
-                      {link.tag}
-                    </span>
-                    <ArrowUpRight
-                      className="h-4 w-4 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-emerald-300"
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {WORKSPACE_MODULES.map((mod) => {
+              const Icon = mod.icon;
+              return (
+                <Link
+                  key={mod.href}
+                  href={mod.href}
+                  className="group flex flex-col justify-between border border-[#0d1b14]/25 bg-white p-6 transition-colors hover:border-[#0d1b14] hover:bg-[#eae8e0]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006b3f]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                      <span className="font-mono text-xs font-bold text-[#006b3f]">
+                        {mod.index}
+                      </span>
+                      <Icon
+                        className="h-5 w-5 text-slate-500 transition-colors group-hover:text-[#006b3f]"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <h3 className="font-display mt-4 text-xl font-extrabold tracking-tight text-[#0d1b14]">
+                      {mod.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      {mod.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#006b3f]">
+                    <span>{mod.cta}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
                       aria-hidden="true"
                     />
                   </div>
-                  <h3 className="font-display mt-3 text-base font-bold text-white group-hover:text-emerald-300">
-                    {link.name}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                    {link.description}
-                  </p>
-                </div>
-              </a>
-            ))}
+                </Link>
+              );
+            })}
           </div>
-
-          <div className="mt-8 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              NaijaVote 2027 is an independent, non-partisan civic education tool. It is not affiliated with INEC or any political party.
-            </p>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-emerald-400">
-              Nigeria 2027 · Civic Transparency
-            </p>
-          </div>
-        </div>
-      </footer>
+        </section>
+      </main>
     </div>
   );
 }
