@@ -88,11 +88,12 @@ export async function GET() {
           };
         }
         const html = await res.text();
-        const isConsentWall =
+        const isBlockedOrConsent =
           html.includes("consent.youtube.com") ||
-          !html.includes("ytInitialPlayerResponse");
+          !html.includes("ytInitialPlayerResponse") ||
+          html.includes("LOGIN_REQUIRED");
 
-        if (isConsentWall) {
+        if (isBlockedOrConsent) {
           return {
             id: ch.id,
             name: ch.name,
