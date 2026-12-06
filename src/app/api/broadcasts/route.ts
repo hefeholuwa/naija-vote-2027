@@ -5,7 +5,7 @@ export interface BroadcastChannel {
   name: string;
   channelId: string;
   watchUrl: string;
-  liveVideoId: string;
+  liveVideoId: string | null;
   isLive: boolean;
 }
 
@@ -36,7 +36,7 @@ const CHANNELS = [
     name: "AIT Live",
     channelId: "UCBJvTeuSKEpZZV3E5EKEd4g",
     watchUrl: "https://www.youtube.com/channel/UCBJvTeuSKEpZZV3E5EKEd4g/live",
-    fallbackVideoId: "nyL4N2gV97g",
+    fallbackVideoId: "WJ7gfilpqtI",
   },
   {
     id: "aljazeera",
@@ -54,7 +54,7 @@ const CHANNELS = [
   },
 ];
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
+const CACHE_TTL_MS = 60 * 1000;
 let cached: { channels: BroadcastChannel[]; expiresAt: number } | null = null;
 
 export const dynamic = "force-dynamic";
@@ -88,21 +88,33 @@ export async function GET() {
           };
         }
         const html = await res.text();
+        const isConsentWall =
+          html.includes("consent.youtube.com") ||
+          !html.includes("ytInitialPlayerResponse");
+
+        if (isConsentWall) {
+          return {
+            id: ch.id,
+            name: ch.name,
+            channelId: ch.channelId,
+            watchUrl: ch.watchUrl,
+            liveVideoId: ch.fallbackVideoId,
+            isLive: true,
+          };
+        }
+
         const canonicalMatch = html.match(
           /<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})"/,
         );
         const isLive = /"isLive":true/.test(html);
-        const liveVideoId =
-          isLive && canonicalMatch?.[1]
-            ? canonicalMatch[1]
-            : ch.fallbackVideoId;
+
         return {
           id: ch.id,
           name: ch.name,
           channelId: ch.channelId,
           watchUrl: ch.watchUrl,
-          liveVideoId,
-          isLive: true,
+          liveVideoId: isLive && canonicalMatch?.[1] ? canonicalMatch[1] : null,
+          isLive,
         };
       } catch {
         return {

@@ -59,7 +59,7 @@ const FALLBACK_CHANNELS: BroadcastChannel[] = [
     name: "AIT Live",
     channelId: "UCBJvTeuSKEpZZV3E5EKEd4g",
     watchUrl: "https://www.youtube.com/channel/UCBJvTeuSKEpZZV3E5EKEd4g/live",
-    liveVideoId: "nyL4N2gV97g",
+    liveVideoId: "WJ7gfilpqtI",
     isLive: true,
   },
   {
@@ -461,9 +461,13 @@ export function SituationRoom() {
                   <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-emerald-300">
                     <Tv className="h-4 w-4" aria-hidden="true" />
                     <span>Live Broadcast Monitor</span>
-                    {activeChannel.isLive && (
+                    {activeChannel.isLive ? (
                       <span className="bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
                         LIVE
+                      </span>
+                    ) : (
+                      <span className="bg-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-300">
+                        OFF AIR
                       </span>
                     )}
                     <span className="border border-white/20 px-1.5 py-0.5 text-[10px] text-slate-300">
@@ -492,7 +496,25 @@ export function SituationRoom() {
                   </div>
                 </div>
 
-                {!tvPlaying ? (
+                {!activeChannel.isLive || !activeChannel.liveVideoId ? (
+                  <div className="flex aspect-video w-full flex-col items-center justify-center bg-[#060c09] p-6 text-center">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-amber-300">
+                      {activeChannel.name} IS CURRENTLY OFF AIR
+                    </p>
+                    <p className="mt-2 max-w-md text-xs text-slate-400">
+                      This broadcaster rotates scheduled live streams rather than running a 24/7 stream. Check their YouTube live page directly.
+                    </p>
+                    <a
+                      href={activeChannel.watchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-5 inline-flex items-center gap-2 border border-emerald-400 bg-[#006b3f] px-5 py-2.5 font-display text-xs font-bold uppercase tracking-wider text-white hover:bg-[#044e32]"
+                    >
+                      Check {activeChannel.name} on YouTube
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                ) : !tvPlaying ? (
                   <div className="flex aspect-video w-full flex-col items-center justify-center bg-[#060c09] p-6 text-center">
                     <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-300">
                       READY WHEN YOU ARE · {activeChannel.name}
@@ -513,7 +535,7 @@ export function SituationRoom() {
                   <div className="aspect-video w-full bg-black">
                     <iframe
                       key={activeChannel.liveVideoId}
-                      src={`https://www.youtube.com/embed/${activeChannel.liveVideoId}?autoplay=1&rel=0`}
+                      src={`https://www.youtube-nocookie.com/embed/${activeChannel.liveVideoId}?autoplay=1&rel=0`}
                       title={`${activeChannel.name} Live Stream`}
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
