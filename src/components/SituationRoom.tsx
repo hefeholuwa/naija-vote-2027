@@ -23,6 +23,7 @@ import type { NewsItem } from "@/app/api/news/route";
 import type { BroadcastChannel } from "@/app/api/broadcasts/route";
 import type { UnitPulseReport } from "@/app/api/unit-pulse/route";
 import type { InecPollingUnit } from "@/components/PollingUnitLocator";
+import { HlsVideoPlayer } from "@/components/HlsVideoPlayer";
 import { NigeriaSituationMap } from "@/components/NigeriaSituationMap";
 import {
   ELECTION_MILESTONES_2027,
@@ -31,8 +32,68 @@ import {
 
 const FALLBACK_CHANNELS: BroadcastChannel[] = [
   {
+    id: "newscentral",
+    name: "News Central",
+    streamType: "hls",
+    hlsUrl: "https://wf.newscentral.ng:8443/hls/stream.m3u8",
+    watchUrl: "https://newscentral.ng/",
+    liveVideoId: null,
+    isLive: true,
+  },
+  {
+    id: "silverbird",
+    name: "Silverbird 24",
+    streamType: "hls",
+    hlsUrl:
+      "https://tc1-atunwadigital.streamguys1.com/silverbird/silverbirdtv/playlist.m3u8",
+    watchUrl: "https://silverbirdtv.com/",
+    liveVideoId: null,
+    isLive: true,
+  },
+  {
+    id: "africanews",
+    name: "Africanews",
+    streamType: "hls",
+    hlsUrl:
+      "https://cdn-euronews.akamaized.net/live/eds/africanews-en/25049/index.m3u8",
+    watchUrl: "https://www.africanews.com/",
+    liveVideoId: null,
+    isLive: true,
+  },
+  {
+    id: "africa24",
+    name: "Africa 24",
+    streamType: "hls",
+    hlsUrl:
+      "https://edge20.vedge.infomaniak.com/livecast/ik:africa24english/manifest.m3u8",
+    watchUrl: "https://africa24tv.com/",
+    liveVideoId: null,
+    isLive: true,
+  },
+  {
+    id: "france24",
+    name: "France 24",
+    streamType: "hls",
+    hlsUrl:
+      "https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_2300.m3u8",
+    watchUrl: "https://www.france24.com/en/live",
+    liveVideoId: null,
+    isLive: true,
+  },
+  {
+    id: "dw",
+    name: "DW News",
+    streamType: "hls",
+    hlsUrl:
+      "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8",
+    watchUrl: "https://www.dw.com/en/live-tv/s-100825",
+    liveVideoId: null,
+    isLive: true,
+  },
+  {
     id: "channels",
     name: "Channels TV",
+    streamType: "youtube",
     channelId: "UCEXGDNclvmg6RW0vipJYsTQ",
     watchUrl: "https://www.youtube.com/channel/UCEXGDNclvmg6RW0vipJYsTQ/live",
     liveVideoId: "tjX9NWQLs8Y",
@@ -41,6 +102,7 @@ const FALLBACK_CHANNELS: BroadcastChannel[] = [
   {
     id: "arise",
     name: "Arise News",
+    streamType: "youtube",
     channelId: "UCyEJX-kSj0kOOCS7Qlq2G7g",
     watchUrl: "https://www.youtube.com/channel/UCyEJX-kSj0kOOCS7Qlq2G7g/live",
     liveVideoId: "1tYNoWenZBo",
@@ -49,6 +111,7 @@ const FALLBACK_CHANNELS: BroadcastChannel[] = [
   {
     id: "tvc",
     name: "TVC News",
+    streamType: "youtube",
     channelId: "UCgp4A6I8LCWrhUzn-5SbKvA",
     watchUrl: "https://www.youtube.com/channel/UCgp4A6I8LCWrhUzn-5SbKvA/live",
     liveVideoId: "5qZKM7m1Moc",
@@ -57,6 +120,7 @@ const FALLBACK_CHANNELS: BroadcastChannel[] = [
   {
     id: "ait",
     name: "AIT Live",
+    streamType: "youtube",
     channelId: "UCBJvTeuSKEpZZV3E5EKEd4g",
     watchUrl: "https://www.youtube.com/channel/UCBJvTeuSKEpZZV3E5EKEd4g/live",
     liveVideoId: "WJ7gfilpqtI",
@@ -65,17 +129,10 @@ const FALLBACK_CHANNELS: BroadcastChannel[] = [
   {
     id: "aljazeera",
     name: "Al Jazeera",
+    streamType: "youtube",
     channelId: "UCNye-wNBqNL5ZzHSJj3l8Bg",
     watchUrl: "https://www.youtube.com/channel/UCNye-wNBqNL5ZzHSJj3l8Bg/live",
     liveVideoId: "gCNeDWCI0vo",
-    isLive: true,
-  },
-  {
-    id: "france24",
-    name: "France 24",
-    channelId: "UCQfwfsi5VrQ8yKZ-UWmAEFg",
-    watchUrl: "https://www.youtube.com/channel/UCQfwfsi5VrQ8yKZ-UWmAEFg/live",
-    liveVideoId: "HvZt-nh9sGg",
     isLive: true,
   },
 ];
@@ -101,7 +158,7 @@ interface GeoState {
 export function SituationRoom() {
   const [channels, setChannels] =
     useState<BroadcastChannel[]>(FALLBACK_CHANNELS);
-  const [activeChannelId, setActiveChannelId] = useState<string>("channels");
+  const [activeChannelId, setActiveChannelId] = useState<string>("newscentral");
   const [tvPlaying, setTvPlaying] = useState<boolean>(false);
   const [tvCached, setTvCached] = useState<boolean>(false);
 
@@ -471,6 +528,11 @@ export function SituationRoom() {
                       </span>
                     )}
                     <span className="border border-white/20 px-1.5 py-0.5 text-[10px] text-slate-300">
+                      {activeChannel.streamType === "hls"
+                        ? "HLS · NO LOGIN"
+                        : "YOUTUBE"}
+                    </span>
+                    <span className="border border-white/20 px-1.5 py-0.5 text-[10px] text-slate-300">
                       {tvCached ? "CACHED" : "FRESH"}
                     </span>
                   </div>
@@ -496,7 +558,32 @@ export function SituationRoom() {
                   </div>
                 </div>
 
-                {!activeChannel.isLive || !activeChannel.liveVideoId ? (
+                {activeChannel.streamType === "hls" && activeChannel.hlsUrl ? (
+                  !tvPlaying ? (
+                    <div className="flex aspect-video w-full flex-col items-center justify-center bg-[#060c09] p-6 text-center">
+                      <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-300">
+                        READY WHEN YOU ARE · {activeChannel.name} (DIRECT HLS)
+                      </p>
+                      <p className="mt-2 max-w-md text-xs text-slate-400">
+                        Direct broadcaster stream with zero YouTube login prompts on iPhone and desktop.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setTvPlaying(true)}
+                        className="mt-5 inline-flex cursor-pointer items-center gap-2 bg-[#006b3f] px-5 py-2.5 font-display text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#044e32]"
+                      >
+                        <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                        Play Live Feed
+                      </button>
+                    </div>
+                  ) : (
+                    <HlsVideoPlayer
+                      key={activeChannel.hlsUrl}
+                      src={activeChannel.hlsUrl}
+                      title={`${activeChannel.name} Live Stream`}
+                    />
+                  )
+                ) : !activeChannel.isLive || !activeChannel.liveVideoId ? (
                   <div className="flex aspect-video w-full flex-col items-center justify-center bg-[#060c09] p-6 text-center">
                     <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-amber-300">
                       {activeChannel.name} IS CURRENTLY OFF AIR

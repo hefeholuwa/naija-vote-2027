@@ -3,13 +3,77 @@ import { NextResponse } from "next/server";
 export interface BroadcastChannel {
   id: string;
   name: string;
-  channelId: string;
+  streamType: "hls" | "youtube";
+  hlsUrl?: string;
+  channelId?: string;
   watchUrl: string;
   liveVideoId: string | null;
   isLive: boolean;
 }
 
-const CHANNELS = [
+const HLS_CHANNELS: BroadcastChannel[] = [
+  {
+    id: "newscentral",
+    name: "News Central",
+    streamType: "hls",
+    hlsUrl: "https://wf.newscentral.ng:8443/hls/stream.m3u8",
+    watchUrl: "https://newscentral.ng/",
+    liveVideoId: null,
+    isLive: true,
+  },
+  {
+    id: "silverbird",
+    name: "Silverbird 24",
+    streamType: "hls",
+    hlsUrl:
+      "https://tc1-atunwadigital.streamguys1.com/silverbird/silverbirdtv/playlist.m3u8",
+    watchUrl: "https://silverbirdtv.com/",
+    liveVideoId: null,
+    isLive: true,
+  },
+  {
+    id: "africanews",
+    name: "Africanews",
+    streamType: "hls",
+    hlsUrl:
+      "https://cdn-euronews.akamaized.net/live/eds/africanews-en/25049/index.m3u8",
+    watchUrl: "https://www.africanews.com/",
+    liveVideoId: null,
+    isLive: true,
+  },
+  {
+    id: "africa24",
+    name: "Africa 24",
+    streamType: "hls",
+    hlsUrl:
+      "https://edge20.vedge.infomaniak.com/livecast/ik:africa24english/manifest.m3u8",
+    watchUrl: "https://africa24tv.com/",
+    liveVideoId: null,
+    isLive: true,
+  },
+  {
+    id: "france24",
+    name: "France 24",
+    streamType: "hls",
+    hlsUrl:
+      "https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_2300.m3u8",
+    watchUrl: "https://www.france24.com/en/live",
+    liveVideoId: null,
+    isLive: true,
+  },
+  {
+    id: "dw",
+    name: "DW News",
+    streamType: "hls",
+    hlsUrl:
+      "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8",
+    watchUrl: "https://www.dw.com/en/live-tv/s-100825",
+    liveVideoId: null,
+    isLive: true,
+  },
+];
+
+const YOUTUBE_CHANNELS = [
   {
     id: "channels",
     name: "Channels TV",
@@ -45,13 +109,6 @@ const CHANNELS = [
     watchUrl: "https://www.youtube.com/channel/UCNye-wNBqNL5ZzHSJj3l8Bg/live",
     fallbackVideoId: "gCNeDWCI0vo",
   },
-  {
-    id: "france24",
-    name: "France 24",
-    channelId: "UCQfwfsi5VrQ8yKZ-UWmAEFg",
-    watchUrl: "https://www.youtube.com/channel/UCQfwfsi5VrQ8yKZ-UWmAEFg/live",
-    fallbackVideoId: "HvZt-nh9sGg",
-  },
 ];
 
 const CACHE_TTL_MS = 60 * 1000;
@@ -64,8 +121,8 @@ export async function GET() {
     return NextResponse.json({ channels: cached.channels, cached: true });
   }
 
-  const resolved = await Promise.all(
-    CHANNELS.map(async (ch) => {
+  const resolvedYoutube: BroadcastChannel[] = await Promise.all(
+    YOUTUBE_CHANNELS.map(async (ch) => {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
       try {
@@ -81,6 +138,7 @@ export async function GET() {
           return {
             id: ch.id,
             name: ch.name,
+            streamType: "youtube" as const,
             channelId: ch.channelId,
             watchUrl: ch.watchUrl,
             liveVideoId: ch.fallbackVideoId,
@@ -97,6 +155,7 @@ export async function GET() {
           return {
             id: ch.id,
             name: ch.name,
+            streamType: "youtube" as const,
             channelId: ch.channelId,
             watchUrl: ch.watchUrl,
             liveVideoId: ch.fallbackVideoId,
@@ -112,6 +171,7 @@ export async function GET() {
         return {
           id: ch.id,
           name: ch.name,
+          streamType: "youtube" as const,
           channelId: ch.channelId,
           watchUrl: ch.watchUrl,
           liveVideoId: isLive && canonicalMatch?.[1] ? canonicalMatch[1] : null,
@@ -121,6 +181,7 @@ export async function GET() {
         return {
           id: ch.id,
           name: ch.name,
+          streamType: "youtube" as const,
           channelId: ch.channelId,
           watchUrl: ch.watchUrl,
           liveVideoId: ch.fallbackVideoId,
@@ -132,10 +193,12 @@ export async function GET() {
     }),
   );
 
+  const combined = [...HLS_CHANNELS, ...resolvedYoutube];
+
   cached = {
-    channels: resolved,
+    channels: combined,
     expiresAt: Date.now() + CACHE_TTL_MS,
   };
 
-  return NextResponse.json({ channels: resolved, cached: false });
+  return NextResponse.json({ channels: combined, cached: false });
 }
